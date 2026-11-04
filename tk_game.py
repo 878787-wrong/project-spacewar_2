@@ -28,57 +28,26 @@ class Game:
         self.canvas = tk.Canvas(root, width=WIDTH, height=HEIGHT, bg="black")
         self.canvas.pack()
 
-        self.keys = set()
-        self.running = True
-        self.paused = False
-        self.last_time = time.perf_counter()
-
         self.ship_x = WIDTH / 2
         self.ship_y = HEIGHT - 60
+        self.running = True
 
         root.bind("<KeyPress>", self.on_key_press)
-        root.bind("<KeyRelease>", self.on_key_release)
         root.protocol("WM_DELETE_WINDOW", self.quit)
 
-    # ---- input ----
     def on_key_press(self, event):
-        key = event.keysym.lower()
-        self.keys.add(key)
-        if key == "p":
-            self.paused = not self.paused
-        elif key == "r":
-            self.player.repair()
-        elif key == "s":
-            save_game(self.player, self.save_file)
-        elif key == "escape":
-            self.quit()
+        pass
 
-    def on_key_release(self, event):
-        self.keys.discard(event.keysym.lower())
-
-    # ---- loop ----
     def start(self):
-        self.last_time = time.perf_counter()
         self.tick()
 
     def tick(self):
         if not self.running:
             return
-        now = time.perf_counter()
-        dt = now - self.last_time
-        self.last_time = now
-
-        if not self.paused:
-            self.update(dt)
+        # TODO: update game state
+        # TODO: handle input
         self.draw()
-
         self.root.after(FRAME_MS, self.tick)
-
-    def update(self, dt):
-        dx = (("right" in self.keys) - ("left" in self.keys)) * SHIP_SPEED * dt
-        dy = (("down" in self.keys) - ("up" in self.keys)) * SHIP_SPEED * dt
-        self.ship_x = min(max(self.ship_x + dx, 15), WIDTH - 15)
-        self.ship_y = min(max(self.ship_y + dy, 15), HEIGHT - 15)
 
     def draw(self):
         c = self.canvas
@@ -93,9 +62,6 @@ class Game:
                       text=f"{p.name} | Health: {p.health} | Oil: {p.oil} | {p.location}")
         c.create_text(10, HEIGHT - 10, anchor="sw", fill="gray",
                       text="Arrows: move  R: repair  S: save  P: pause  Esc: quit")
-        if self.paused:
-            c.create_text(WIDTH / 2, HEIGHT / 2, fill="yellow",
-                          font=("Arial", 28), text="PAUSED")
 
     def quit(self):
         self.running = False
