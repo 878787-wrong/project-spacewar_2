@@ -219,6 +219,9 @@ def main():
     # ------------------------------------------
     # "playing" is a True/False switch. The loop repeats while it's True.
     # When the player picks Quit, we flip it to False and the loop ends.
+   # Kadir - Enemy Health System
+# The enemy starts with 100 health.
+    enemy_health = 100 
     playing = True
     while playing:
 
@@ -230,7 +233,21 @@ def main():
         if choice == "1":
             print("You chose to explore.")   # teammate fills this in later
         elif choice == "2":
-            print("You chose to attack.")    # teammate fills this in later
+            # Kadir - Player Attack Action
+         print("You chose to attack!")   
+         attack_choice = input("Choose attack (1 = Laser, 2 = Missile): ") # teammate fills this in later
+         if attack_choice == "1":
+           # Missile reduces enemy health by 20.E
+            enemy_health = max(0, enemy_health - 10)
+            print("Laser fired! You dealt 10 damage.")
+            print("Enemy health:", enemy_health)
+         elif attack_choice == "2":
+             # Missile reduces enemy health by 20.
+            enemy_health = max(0, enemy_health - 20)
+            print("Missile launched! You dealt 20 damage.")
+            print("Enemy health:", enemy_health)
+         else:
+            print("Invalid attack choice.")
         elif choice == "3":
             player.repair()                  # calls the Player method
         elif choice == "4":
