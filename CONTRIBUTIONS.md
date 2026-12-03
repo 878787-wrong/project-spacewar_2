@@ -14,6 +14,17 @@
 - Added invalid-choice handling and code comments.
 - Tested both attacks successfully.
 
+#### Milestone 3 – Combat System Upgrade
+
+- Created `combat.py` with the `CombatSystem` class.
+- Implemented Laser, Missile, and Plasma weapon damage and energy costs.
+- Added energy tracking, recharge, and shield defense methods.
+- Implemented a greedy algorithm that selects the affordable weapon with the highest damage-to-energy ratio.
+- Integrated the combat system into `server.py` for multiplayer attacks.
+- Added an Auto Attack (Greedy) button in `client.py`.
+- Tested automatic weapon selection, damage calculation, energy deduction, and turn switching.
+- Updated `design.md` to document the greedy algorithm.
+
 Commit: [d19f8b9](https://github.com/878787-wrong/project-spacewar_2/commit/d19f8b9)
 
 ---

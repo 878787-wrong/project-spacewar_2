@@ -70,22 +70,26 @@ self.turn_queue.popleft()           # Remove (turn over)
 **Strategy**: Maximize damage-to-cost ratio to optimize resource use
 
 **Weapons**:
-| Weapon | Damage | Oil Cost | Ratio |
+| Weapon | Damage | Energy Cost | Ratio |
 |--------|--------|----------|-------|
-| Laser  | 10     | 1        | 10:1  |
-| Missile| 20     | 3        | 6.7:1 |
+| Laser  | 10     | 5        | 2.00  |
+| Missile| 20     | 15       | 1.33  |
+| Plasma |30      | 25       | 1.20  |
 
-**Greedy Logic** (`server.py` lines 142–158):
-```python
-if weapon == "laser":
-    damage = 10
-    oil_cost = 1  # Better ratio
-elif weapon == "missile":
-    damage = 20
-    oil_cost = 3  # Higher total damage, worse ratio
-```
+**Greedy Logic** (`combat.py`):
 
-**Client chooses**: Player clicks "Laser" or "Missile", server applies greedy logic to validate damage values.
+The Auto Attack feature uses a greedy algorithm to select the affordable weapon with the highest damage-to-energy ratio.
+
+1. Check which weapons the player can afford.
+2. Compare their damage-to-energy ratios.
+3. Select the weapon with the highest ratio.
+4. Deduct energy and apply damage.
+5. Update enemy health and switch turns.
+
+The algorithm is implemented in `CombatSystem.greedy_attack()` and called by the server when a player clicks Auto Attack (Greedy).
+
+**Time Complexity:** O(w), where w is the number of weapon types.
+
 
 **Big-O Analysis**: O(w) where w = weapon count (2–5 typically)
 - For each attack, we check weapon type and apply damage: constant time per weapon
