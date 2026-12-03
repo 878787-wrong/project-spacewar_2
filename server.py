@@ -14,7 +14,7 @@ import threading
 import json
 from collections import deque
 import time
-
+from combat import CombatSystem
 HOST = "127.0.0.1"
 PORT = 9999
 ENEMY_HEALTH = 100
@@ -31,6 +31,7 @@ class GameServer:
         self.players = {}  # {player_id: {"name": str, "health": int, "socket": socket}}
         self.turn_queue = deque()  # Queue of player IDs whose turn it is
         self.enemy_health = ENEMY_HEALTH
+        self.combat = CombatSystem()
         self.lock = threading.Lock()  # Protect shared state from race conditions
         self.player_counter = 0
 
@@ -87,7 +88,8 @@ class GameServer:
                 self.players[client_id] = {
                     "name": player_name,
                     "health": 100,
-                    "socket": client_socket
+                    "socket": client_socket,
+                    "combat": CombatSystem()
                 }
                 self.turn_queue.append(client_id)
 
@@ -143,34 +145,60 @@ class GameServer:
             if not self.turn_queue or self.turn_queue[0] != player_id:
                 return
 
+      
             weapon = message.get("weapon", "laser")
-            
-            # Greedy strategy: maximize damage per oil cost
-            # laser: 10 damage, 1 oil cost -> ratio 10:1
-            # missile: 20 damage, 3 oil cost -> ratio ~6.7:1
-            # Choose laser if health is high (less risk), missile if closing in
-            if weapon == "laser":
-                damage = 10
-                oil_cost = 1
-            elif weapon == "missile":
-                damage = 20
-                oil_cost = 3
-            else:
-                damage = 10  # default to laser
-                oil_cost = 1
 
-            self.enemy_health = max(0, self.enemy_health - damage)
+            # Validate the selected weapon
+            if weapon not in ("laser", "missile", "auto"):
+                return
+
             
-            # Dequeue this player (turn over), re-queue if game continues
+
+            # Use the player's combat system
+            combat = self.players[player_id]["combat"]
+
+            # Calculate damage and energy usage
+            
+            if weapon == "auto":
+                new_health, result, selected_weapon = combat.greedy_attack(
+                    self.enemy_health
+                )
+                if selected_weapon is not None:
+                    weapon = selected_weapon
+            else:
+                new_health, result = combat.attack(
+                    weapon, self.enemy_health
+                )
+
+
+            # Do not consume a turn if energy is insufficient
+            if result == "Not enough energy":
+                print(f"[SERVER] {result}")
+                return
+
+            # Update the enemy's health
+            self.enemy_health = new_health
+
+            # Move the player to the back of the turn queue
             self.turn_queue.popleft()
-            
+
             if self.enemy_health > 0:
                 self.turn_queue.append(player_id)
             else:
-                print(f"[SERVER] Enemy defeated! Players: {list(self.players.keys())}")
+                print(
+                    f"[SERVER] Enemy defeated! "
+                    f"Players: {list(self.players.keys())}"
+                )
 
-            print(f"[SERVER] {self.players[player_id]['name']} attacked with {weapon}. "
-                  f"Enemy health: {self.enemy_health}")
+            print(
+                f"[SERVER] {self.players[player_id]['name']} "
+                f"attacked with {weapon}. {result} "
+                f"Enemy health: {self.enemy_health}"
+                f"Energy remaining: {combat.energy}"
+            )
+
+           
+                  
 
         self.broadcast("")
 

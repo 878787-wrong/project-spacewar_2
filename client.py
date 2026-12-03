@@ -19,14 +19,14 @@ from queue import Queue
 
 HOST = "127.0.0.1"
 PORT = 9999
-WIDTH, HEIGHT = 640, 480
+WIDTH, HEIGHT = 640, 350
 
 
 class GameClient:
     def __init__(self, root):
         self.root = root
         self.root.title("Spaceship Game - Multiplayer")
-        self.root.geometry(f"{WIDTH}x{HEIGHT}")
+        self.root.geometry(f"{WIDTH}x{HEIGHT + 100}")
         self.root.resizable(False, False)
 
         # Socket
@@ -63,6 +63,14 @@ class GameClient:
         self.missile_btn = tk.Button(button_frame, text="Missile Attack (20 dmg)",
                                      command=self._attack_missile, state="disabled")
         self.missile_btn.pack(side="left", padx=5)
+        
+        self.auto_btn = tk.Button(
+            button_frame,
+            text="Auto Attack (Greedy)",
+            command=self._attack_auto,
+            state="disabled"
+        )
+        self.auto_btn.pack(side="left", padx=5)
 
         self.repair_btn = tk.Button(button_frame, text="Repair (+20 health)",
                                     command=self._repair, state="disabled")
@@ -72,9 +80,22 @@ class GameClient:
                                   command=self._move, state="disabled")
         self.move_btn.pack(side="left", padx=5)
 
-        # Start connection in background thread
-        connect_thread = threading.Thread(target=self._connect_to_server, daemon=True)
-        connect_thread.start()
+            # Ask for player name on the main thread
+        self.player_name = simpledialog.askstring(
+            "Join Game",
+            "Enter your player name:",
+            parent=self.root
+        )
+
+        if not self.player_name:
+            self.player_name = "Player"
+
+        # Connect to server in background
+        connect_thread = threading.Thread(
+            target=self._connect_to_server,
+            daemon=True
+        )
+        connect_thread.start()    
 
         # Start UI update loop
         self._process_updates()
@@ -82,14 +103,7 @@ class GameClient:
     def _connect_to_server(self):
         """Connect to server and ask for player name."""
         try:
-            # Ask for player name before connecting
-            self.player_name = simpledialog.askstring(
-                "Join Game",
-                "Enter your player name:",
-                parent=self.root
-            )
-            if not self.player_name:
-                self.player_name = "Player"
+           
 
             self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.socket.connect((HOST, PORT))
@@ -180,7 +194,7 @@ class GameClient:
 
         # Turn indicator
         if self.game_state["current_turn"]:
-            current_player = self.game_state["players"].get(self.game_state["current_turn"], {})
+            current_player = self.game_state["players"].get(str(self.game_state["current_turn"]), {})
             current_name = current_player.get("name", "Unknown")
             is_my_turn = current_name == self.player_name
             
@@ -194,12 +208,25 @@ class GameClient:
         c.create_polygon(ship_x, ship_y - 15, ship_x - 12, ship_y + 12, ship_x + 12, ship_y + 12,
                         fill="blue", outline="white")
 
-        # Update button states
-        is_my_turn = (self.game_state["current_turn"] and
-                     self.game_state["players"].get(self.game_state["current_turn"], {}).get("name") == self.player_name)
+               # Update button states
+        is_my_turn = (
+            self.game_state["current_turn"] is not None
+            and self.game_state["players"].get(
+                str(self.game_state["current_turn"]), {}
+            ).get("name") == self.player_name
+        )
+
         
-        for btn in [self.laser_btn, self.missile_btn, self.repair_btn, self.move_btn]:
+        # Enable buttons only during the player's turn
+        for btn in [
+            self.laser_btn,
+            self.missile_btn,
+            self.auto_btn,
+            self.repair_btn,
+            self.move_btn
+        ]:
             btn.config(state="normal" if is_my_turn and self.connected else "disabled")
+
 
     def _send_action(self, action_data):
         """Send action to server."""
@@ -215,6 +242,9 @@ class GameClient:
 
     def _attack_missile(self):
         self._send_action({"type": "ATTACK", "weapon": "missile"})
+    
+    def _attack_auto(self):
+        self._send_action({"type": "ATTACK", "weapon": "auto"})
 
     def _repair(self):
         self._send_action({"type": "REPAIR"})
