@@ -35,6 +35,7 @@ Commit: [d19f8b9](https://github.com/878787-wrong/project-spacewar_2/commit/d19f
 |---|---|---|---|---|
 | Himson | [055d16a](https://github.com/878787-wrong/project-spacewar_2/commit/055d16a) | [055d16a](https://github.com/878787-wrong/project-spacewar_2/commit/055d16a) | [3d6429b](https://github.com/878787-wrong/project-spacewar_2/commit/3d6429b) | [3d6429b](https://github.com/878787-wrong/project-spacewar_2/commit/3d6429b) |
 | Kadir | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | — |
+| Aishwarya | [eb8c917](https://github.com/878787-wrong/project-spacewar_2/commit/eb8c917) | [eb8c917](https://github.com/878787-wrong/project-spacewar_2/commit/eb8c917) | [9f410b5](https://github.com/878787-wrong/project-spacewar_2/commit/9f410b5) | [9f410b5](https://github.com/878787-wrong/project-spacewar_2/commit/9f410b5) |
 ### Himson Yeung — Multiplayer Networking & Server Architecture
 
 **Data Structure - Turn Queue (`collections.deque`)**
@@ -108,3 +109,62 @@ Commit: [d19f8b9](https://github.com/878787-wrong/project-spacewar_2/commit/d19f
 - Verified Python syntax.
 
 **GitHub Commit:** [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72)
+
+### Aishwarya Panchakshikar — Player Actions, Smart Repair & Undo
+
+**Data Structure – Stack (LIFO)**
+
+- Implemented a stack using a Python list to store previous health and repair inventory.
+- Uses `append()` to save repair states and `pop()` to undo the most recent repair.
+- Clears repair history when the player's turn ends.
+- Big-O: O(1) amortized push and O(1) pop.
+- Saving a complete repair state takes O(k) because the inventory is copied.
+
+**Algorithm Strategy – Greedy Repair Selection**
+
+- Implemented `choose_kit()` and `smart_repair()` in `repair.py`.
+- Selects the repair kit that provides the greatest immediate healing.
+- Selects the smaller kit when multiple kits provide equal effective healing.
+- Prevents player health from exceeding 100 HP.
+- Time complexity: O(k), where k is the number of available repair kits.
+- Greedy selection uses O(1) auxiliary space.
+
+**Sockets – TCP Repair and Undo Requests**
+
+- Implemented `SMART_REPAIR` and `UNDO_REPAIR` JSON messages.
+- Added corresponding server-side message handlers.
+- Added Smart Repair and Undo Repair buttons in `client.py`.
+- Implemented broadcasting of updated health, repair inventory, and undo availability.
+
+**Concurrency – Thread Safety**
+
+- Used `threading.Lock()` to protect player health, repair inventory, and repair history.
+- Added a broadcast lock to prevent overlapping socket messages.
+- Used a thread-safe queue to transfer network updates to the GUI.
+- Ensured repair and undo requests are processed safely by concurrent client handlers.
+
+**Files Created/Modified**
+
+- `repair.py`: Repair history stack and greedy repair algorithm.
+- `server.py`: Repair handlers, enemy counterattack, and thread synchronization.
+- `client.py`: Repair buttons, inventory display, and socket requests.
+
+**Testing**
+
+- Tested greedy repair kit selection.
+- Tested health restoration and repair inventory updates.
+- Tested multiple repairs and LIFO undo functionality.
+- Successfully connected two multiplayer clients.
+- Passed Python syntax checks on the original implementation.
+
+**GitHub Commits**
+
+- Data Structure and Algorithm: [eb8c917](https://github.com/878787-wrong/project-spacewar_2/commit/eb8c917)
+- Sockets and Concurrency: [9f410b5](https://github.com/878787-wrong/project-spacewar_2/commit/9f410b5)
+- Original Documentation: [1db8589](https://github.com/878787-wrong/project-spacewar_2/commit/1db8589)
+
+**Integration Status:** The repair algorithm is available on the
+`m3-player-repair-integration` branch. Socket and concurrency
+implementations are available on the original `m3-player-repair`
+branch. Final server/client integration and multiplayer repair
+testing remain pending.
