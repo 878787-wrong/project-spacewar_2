@@ -24,6 +24,9 @@ Team name: Spacewar
 python main.py
 ```
 
+For an automatic two-player multiplayer demo, run `python launch.py`. To play
+manually using two GUI clients, see [RUNNING.md](RUNNING.md).
+
 ## Design
 
 This section will be completed as the project develops.

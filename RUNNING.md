@@ -2,6 +2,16 @@
 
 ## Quick Start
 
+**Automatic demo (one terminal):**
+```bash
+python launch.py
+```
+This starts the server, connects two simulated players, and plays a battle
+in the terminal. The demo stops its server when it finishes. Port 9999 must
+be free.
+
+**Manual play:**
+
 **Terminal 1 (Server):**
 ```bash
 python server.py

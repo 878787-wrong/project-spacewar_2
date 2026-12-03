@@ -21,9 +21,12 @@ ENEMY_HEALTH = 100
 
 
 class GameServer:
-    def __init__(self):
+    def __init__(self, exclusive=False):
         self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if exclusive and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            self.server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.server.bind((HOST, PORT))
         self.server.listen(2)
 
