@@ -71,3 +71,40 @@ Commit: [d19f8b9](https://github.com/878787-wrong/project-spacewar_2/commit/d19f
 - `design.md` (200 lines): Architecture doc with Big-O analysis and threading explanation
 
 **Testing:** Locally tested with 2 clients connecting, taking turns, attacking enemy.
+
+### Kadir Tasci — Combat System & Greedy Auto Attack
+
+**Data Structure – Weapon Dictionary**
+
+- Used a Python dictionary to store weapon damage and energy costs.
+- Laser: 10 damage, 5 energy.
+- Missile: 20 damage, 15 energy.
+- Plasma: 30 damage, 25 energy.
+
+**Algorithm Strategy – Greedy Weapon Selection**
+
+- Implemented `greedy_attack()` in `combat.py`.
+- Checks which weapons the player can afford.
+- Calculates each weapon's damage-to-energy ratio.
+- Selects the affordable weapon with the highest ratio.
+- Time complexity: O(w), where w is the number of weapons.
+
+**Combat System – Object-Oriented Programming**
+
+- Created the `CombatSystem` class.
+- Implemented `attack()`, `recharge()`, and `defend()` methods.
+- Added energy tracking and shield defense.
+
+**Multiplayer Integration**
+
+- Integrated the combat system into `server.py`.
+- Added automatic weapon selection to the existing attack protocol.
+- Added an Auto Attack (Greedy) button in `client.py`.
+
+**Testing**
+
+- Tested the combat system with two connected clients.
+- Verified automatic weapon selection, damage calculation, energy deduction, and turn switching.
+- Verified Python syntax.
+
+**GitHub Commit:** [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72)
