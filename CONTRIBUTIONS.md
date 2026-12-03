@@ -34,7 +34,7 @@ Commit: [d19f8b9](https://github.com/878787-wrong/project-spacewar_2/commit/d19f
 | Student | Data structure | Algorithm strategy | Sockets | Concurrency |
 |---|---|---|---|---|
 | Himson | [055d16a](https://github.com/878787-wrong/project-spacewar_2/commit/055d16a) | [055d16a](https://github.com/878787-wrong/project-spacewar_2/commit/055d16a) | [3d6429b](https://github.com/878787-wrong/project-spacewar_2/commit/3d6429b) | [3d6429b](https://github.com/878787-wrong/project-spacewar_2/commit/3d6429b) |
-
+| Kadir | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | [a94df72](https://github.com/878787-wrong/project-spacewar_2/commit/a94df72) | — |
 ### Himson Yeung — Multiplayer Networking & Server Architecture
 
 **Data Structure - Turn Queue (`collections.deque`)**
